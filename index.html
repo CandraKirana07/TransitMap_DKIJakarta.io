@@ -1,118 +1,484 @@
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
-        <meta name="mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-capable" content="yes">
-        <link rel="stylesheet" href="./resources/ol.css">
-        <link rel="stylesheet" href="resources/fontawesome-all.min.css">
-        <link href="resources/photon-geocoder-autocomplete.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
-        <link rel="stylesheet" href="./resources/qgis2web.css">
-        <style>
-        html, body {
-            background-color: #ffffff;
-        }
-        .ol-control > * {
-            background-color: #f8f8f8!important;
-            color: #444444!important;
-            border-radius: 0px;
-        }
-        .ol-attribution a, .gcd-gl-input::placeholder, .search-layer-input-search::placeholder {
-            color: #444444!important;
-        }
-        .search-layer-input-search {
-            background-color: #f8f8f8!important;
-        }
-        .ol-control > *:focus, .ol-control >*:hover {
-            background-color: rgba(248, 248, 248, 0.7)!important;
-        } 
-        .ol-control {
-            background-color: rgba(255,255,255,.4) !important;
-            padding: 2px !important;
-        } 
-        </style>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRANSIT MAP JAKARTA | WebGIS Transportasi Publik DKI Jakarta</title>
+<meta name="description" content="Pemetaan jaringan dan aksesibilitas transportasi publik di Provinsi DKI Jakarta: Transjakarta, MRT, LRT, dan KRL.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --slate:#516f7a; --slate-d:#34484f; --slate-dd:#1f2d32; --slate-l:#e8eef0;
+  --red:#d62839; --blue:#1f6fd0; --sky:#7ec8e3; --white:#fff; --bg:#f4f7f8; --ink:#1c2a2f;
+  --tj:#1f6fd0; --krl:#d62839; --mrt:#516f7a; --lrt:#7ec8e3;
+  --r:16px; --shadow:0 6px 24px rgba(31,45,50,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+h2.title{font-size:clamp(1.6rem,3vw,2.2rem);color:var(--slate-d);margin-bottom:6px}
+.kicker{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+.sub{color:#5b6c72;max-width:760px;margin-bottom:28px}
+.bar{height:4px;width:70px;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--blue));margin:10px 0 18px}
 
-        
-        <style>
-        body {
-            font-family: Arial, sans-serif;
-            overflow: hidden;
-        }
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(52,72,79,.96);backdrop-filter:blur(8px);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em}
+.brand i{display:inline-flex;gap:3px}
+.brand i b{width:8px;height:22px;border-radius:3px;display:block}
+.brand i b:nth-child(1){background:var(--red)}.brand i b:nth-child(2){background:#fff}.brand i b:nth-child(3){background:var(--blue)}
+nav ul{display:flex;gap:6px;list-style:none}
+nav ul a{padding:8px 14px;border-radius:999px;font-size:.9rem;opacity:.9;transition:.2s}
+nav ul a:hover,nav ul a.on{background:rgba(255,255,255,.14);opacity:1}
+#burger{display:none;background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer}
 
-        #site-header {
-            width: 100%;
-            height: 85px;
-            background-color: #183B56;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            box-sizing: border-box;
-            padding: 10px;
-        }
+/* HERO */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,rgba(31,111,208,.45),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(214,40,57,.35),transparent 60%),linear-gradient(135deg,#516f7a,#2c3f46);color:#fff;padding:90px 0 110px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--blue) 66%)}
+.hero .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5.5vw,4rem);line-height:1.05;letter-spacing:.02em;font-weight:900}
+.hero h1 span{color:#ffd9dd}
+.hero p{margin-top:16px;font-size:1.1rem;opacity:.92;max-width:560px}
+.btns{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;font-weight:700;border:2px solid transparent;cursor:pointer;font-size:.95rem;transition:.2s}
+.btn.red{background:var(--red);color:#fff}.btn.red:hover{background:#b81f2e;transform:translateY(-2px)}
+.btn.ghost{border-color:rgba(255,255,255,.7);color:#fff;background:transparent}.btn.ghost:hover{background:#fff;color:var(--slate-d)}
+.btn.blue{background:var(--blue);color:#fff}.btn.blue:hover{background:#1858a8}
+.btn.line{border-color:var(--slate);color:var(--slate-d);background:#fff}.btn.line:hover{background:var(--slate);color:#fff}
+.hero-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:22px;backdrop-filter:blur(6px)}
+.hero-card h4{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;opacity:.8;margin-bottom:14px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini div{background:rgba(255,255,255,.12);border-radius:14px;padding:14px}
+.mini b{display:block;font-size:1.9rem;line-height:1}
+.mini small{opacity:.85}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 
-        #site-header h1 {
-            margin: 0;
-            font-size: 25px;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
+/* ABOUT */
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:28px}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:26px}
+.about p{margin-bottom:12px;color:#40545b}
+.info dl{display:grid;gap:14px}
+.info dt{font-size:.75rem;font-weight:700;color:var(--red);letter-spacing:.1em;text-transform:uppercase}
+.info dd{font-weight:600;color:var(--slate-d)}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.feat{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);border-top:4px solid var(--blue);transition:.25s}
+.feat:nth-child(even){border-top-color:var(--red)}
+.feat:hover{transform:translateY(-5px)}
+.feat .ic{font-size:1.7rem}.feat h5{margin:8px 0 4px;color:var(--slate-d)}.feat p{font-size:.88rem;color:#5b6c72}
 
-        #site-header p {
-            margin: 5px 0 0;
-            font-size: 12px;
-        }
+/* MAP */
+#petaSec{background:#fff}
+.maptools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:2px solid #d3dde0;background:#fff;cursor:pointer;font-weight:600;font-size:.88rem;color:var(--slate-d);transition:.2s;user-select:none}
+.chip .sw{width:12px;height:12px;border-radius:50%}
+.chip.off{opacity:.45;background:#f0f3f4}
+.chip:hover{border-color:var(--slate)}
+select,input[type=search],input[type=text]{padding:9px 14px;border:2px solid #d3dde0;border-radius:12px;font:inherit;background:#fff;color:var(--ink);outline:none}
+select:focus,input:focus{border-color:var(--blue)}
+.mapbox{position:relative;border-radius:20px;overflow:hidden;border:3px solid var(--slate);box-shadow:var(--shadow);background:#dfe7ea}
+.mapbox iframe{width:100%;height:640px;border:0;display:block}
+.mapbox.full{position:fixed;inset:0;z-index:100;border-radius:0;border:0}
+.mapbox.full iframe{height:100vh}
+.mapnote{font-size:.82rem;color:#6b7d83;margin-top:10px}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--slate-dd);color:#fff;padding:10px 18px;border-radius:12px;font-size:.88rem;opacity:0;pointer-events:none;transition:.3s;z-index:5}
+.toast.show{opacity:1}
 
-        #map {
-            height: calc(100% - 85px);
-        }
-        </style>
-        <title>TRANSIT MAP JAKARTA</title>
-    </head>
-    
-    <body>
-        <header id="site-header">
-            <h1>TRANSIT MAP JAKARTA</h1>
-            <p>Pemetaan Jaringan dan Aksesibilitas Transportasi Publik di Provinsi DKI Jakarta</p>
-        </header>
+/* STATS */
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:28px}
+.stat{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c,var(--slate))}
+.stat small{color:#6b7d83;font-weight:600}
+.stat b{display:block;font-size:2.2rem;color:var(--slate-d);line-height:1.1;margin:4px 0}
+.stat span{font-size:.8rem;color:#8a999e}
+.charts{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.charts .full{grid-column:1/-1}
+.charts canvas{max-height:360px}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.ins{background:linear-gradient(135deg,var(--slate),var(--slate-d));color:#fff;border-radius:var(--r);padding:20px}
+.ins:nth-child(2){background:linear-gradient(135deg,#e14b59,var(--red))}
+.ins:nth-child(3){background:linear-gradient(135deg,#3b88e6,var(--blue))}
+.ins small{opacity:.85;text-transform:uppercase;letter-spacing:.1em;font-size:.72rem}
+.ins b{display:block;font-size:1.3rem;margin:4px 0}
+.ins p{font-size:.88rem;opacity:.92}
 
-        <div id="map">
-            <div id="popup" class="ol-popup">
-                <a href="#" id="popup-closer" class="ol-popup-closer"></a>
-                <div id="popup-content"></div>
-            </div>
-        </div>
-        
-        
+/* TABLE */
+#tabelSec{background:#fff}
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tbar input{min-width:240px}
+.tw{overflow:auto;max-height:560px;border-radius:14px;border:1px solid #dbe4e7}
+table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:860px}
+thead th{position:sticky;top:0;background:var(--slate);color:#fff;text-align:left;padding:12px 12px;cursor:pointer;white-space:nowrap;user-select:none}
+thead th:hover{background:var(--slate-d)}
+thead th.num,td.num{text-align:right}
+tbody td{padding:10px 12px;border-bottom:1px solid #eef2f3}
+tbody tr:nth-child(even){background:#f8fafb}
+tbody tr:hover{background:#eaf2fb}
+.pill{display:inline-block;min-width:30px;text-align:center;padding:2px 10px;border-radius:999px;font-weight:700;font-size:.85rem}
+.p0{background:#eef2f3;color:#9aa9ae}
+.ptj{background:#dbe9fb;color:#1459ab}.pkrl{background:#fbdde0;color:#a3192a}.pmrt{background:#dfe7ea;color:#3d565e}.plrt{background:#def1f8;color:#25809f}
+.tot{font-weight:800;color:var(--slate-d)}
+.heat{display:inline-block;height:8px;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--red));vertical-align:middle}
+.go{border:0;background:var(--blue);color:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:.8rem}
+.go:hover{background:var(--red)}
+tfoot td{position:sticky;bottom:0;background:var(--slate-l);font-weight:800;padding:12px}
+.count{color:#6b7d83;font-size:.85rem;margin-left:auto}
+
+/* COMPARE */
+.cmp{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}
+.cmp .sel{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.vs{font-weight:900;color:var(--red)}
+.cmptable td{padding:10px 8px;border-bottom:1px solid #eef2f3}
+.cmptable td:nth-child(2),.cmptable td:nth-child(3){text-align:center;font-weight:700}
+.win{color:var(--blue);background:#eaf2fb}
+
+/* SOURCE */
+.src{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.src .card h4{color:var(--slate-d);margin-bottom:8px}
+.src li{margin-left:18px;color:#40545b;font-size:.92rem}
+footer{background:var(--slate-dd);color:#cdd9dd;padding:34px 0;text-align:center;font-size:.9rem;position:relative}
+footer:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--blue) 66%)}
+footer b{color:#fff}
+
+@media(max-width:1000px){
+  .hero .grid,.about,.charts,.cmp,.src,.insights{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(2,1fr)}.feats{grid-template-columns:repeat(2,1fr)}
+  nav ul{display:none;position:absolute;top:62px;left:0;right:0;background:var(--slate-d);flex-direction:column;padding:12px}
+  nav ul.open{display:flex}#burger{display:block}
+  .mapbox iframe{height:520px}
+}
+@media(max-width:560px){.cards,.feats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#beranda" class="brand"><i><b></b><b></b><b></b></i> TRANSIT MAP JAKARTA</a>
+    <button id="burger" aria-label="menu">☰</button>
+    <ul id="menu">
+      <li><a href="#beranda" class="on">Beranda</a></li>
+      <li><a href="#tentang">Tentang</a></li>
+      <li><a href="#petaSec">Peta</a></li>
+      <li><a href="#statistik">Statistik</a></li>
+      <li><a href="#tabelSec">Tabel</a></li>
+      <li><a href="#bandingkan">Bandingkan</a></li>
+      <li><a href="#sumber">Sumber</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="beranda">
+  <div class="wrap grid">
+    <div>
+      <span class="kicker" style="color:#ffd9dd">WebGIS • DKI Jakarta</span>
+      <h1>TRANSIT MAP <span>JAKARTA</span></h1>
+      <p>Pemetaan Jaringan dan Aksesibilitas Transportasi Publik di Provinsi DKI Jakarta: Transjakarta, MRT, LRT, dan KRL dalam satu peta interaktif.</p>
+      <div class="btns">
+        <a href="#petaSec" class="btn red">🗺️ Jelajahi Peta</a>
+        <a href="#statistik" class="btn ghost">📊 Lihat Statistik</a>
+        <a href="peta/index.html" target="_blank" class="btn ghost">↗ Peta Layar Penuh</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h4>Ringkasan Cepat</h4>
+      <div class="mini">
+        <div><b id="hTJ">0</b><small><i class="dot" style="background:#7fb2f0"></i>Halte Transjakarta</small></div>
+        <div><b id="hKRL">0</b><small><i class="dot" style="background:#ff8a96"></i>Stasiun KRL</small></div>
+        <div><b id="hMRT">0</b><small><i class="dot" style="background:#c5d4d9"></i>Stasiun MRT</small></div>
+        <div><b id="hLRT">0</b><small><i class="dot" style="background:var(--sky)"></i>Stasiun LRT</small></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="tentang">
+  <div class="wrap">
+    <span class="kicker">Tentang</span>
+    <h2 class="title">Satu Peta untuk Seluruh Moda</h2>
+    <div class="bar"></div>
+    <div class="about">
+      <div class="card">
+        <p>Sebagai pusat pemerintahan, ekonomi, pendidikan, dan perdagangan, Jakarta membutuhkan mobilitas yang tinggi. Jaringan transportasi publiknya terdiri atas <b>Transjakarta, MRT, LRT, dan KRL</b> yang tersebar di berbagai wilayah administrasi.</p>
+        <p><b>TRANSIT MAP JAKARTA</b> adalah platform WebGIS yang mengintegrasikan lokasi halte dan stasiun serta jalur layanan setiap moda ke dalam satu peta interaktif, dilengkapi batas administrasi kecamatan sebagai acuan persebaran.</p>
+        <p>Setiap moda memiliki simbol dan warna berbeda. Pengguna dapat mengaktifkan/menonaktifkan layer, memperbesar peta, mencari lokasi, dan melihat atribut detail setiap objek untuk memahami pola persebaran dan konektivitas jaringan.</p>
+      </div>
+      <div class="card info">
+        <dl>
+          <div><dt>Cakupan Wilayah</dt><dd>Provinsi DKI Jakarta</dd></div>
+          <div><dt>Objek Pemetaan</dt><dd>Halte Transjakarta, Stasiun MRT, LRT, KRL, dan Jalur Transportasi Publik</dd></div>
+          <div><dt>Unit Administrasi</dt><dd>Kecamatan</dd></div>
+          <div><dt>Metode Penyajian</dt><dd>WebGIS &amp; Visualisasi Spasial Interaktif</dd></div>
+          <div><dt>Perangkat</dt><dd>QGIS, qgis2web, OpenLayers</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="feats">
+      <div class="feat"><div class="ic">🧭</div><h5>Peta Interaktif</h5><p>Zoom, geser, cari lokasi, dan ukur jarak langsung di peta.</p></div>
+      <div class="feat"><div class="ic">🗂️</div><h5>Kontrol Layer</h5><p>Nyalakan atau matikan setiap moda sesuai kebutuhan.</p></div>
+      <div class="feat"><div class="ic">📍</div><h5>Zoom per Kecamatan</h5><p>Pilih kecamatan dan peta langsung menuju wilayahnya.</p></div>
+      <div class="feat"><div class="ic">📈</div><h5>Statistik &amp; Tabel</h5><p>Grafik, peringkat, perbandingan, dan unduh data CSV.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="petaSec">
+  <div class="wrap">
+    <span class="kicker">Peta Interaktif</span>
+    <h2 class="title">Jelajahi Jaringan Transportasi</h2>
+    <div class="bar"></div>
+    <p class="sub">Gunakan tombol di bawah untuk mengontrol layer dan berpindah ke kecamatan tertentu. Di dalam peta tersedia juga pencarian, pengukuran, dan pop-up atribut.</p>
+
+    <div class="maptools" id="layerChips">
+      <span class="chip" data-k="tj"><i class="sw" style="background:var(--tj)"></i>Transjakarta</span>
+      <span class="chip" data-k="krl"><i class="sw" style="background:var(--krl)"></i>KRL</span>
+      <span class="chip" data-k="mrt"><i class="sw" style="background:var(--mrt)"></i>MRT</span>
+      <span class="chip" data-k="lrt"><i class="sw" style="background:var(--lrt)"></i>LRT</span>
+      <span class="chip" data-k="batas"><i class="sw" style="background:#222"></i>Batas Kecamatan</span>
+    </div>
+    <div class="maptools">
+      <select id="zoomSel"><option value="">📍 Zoom ke kecamatan…</option></select>
+      <button class="btn line" id="btnAll">Tampilkan Semua</button>
+      <button class="btn line" id="btnNone">Sembunyikan Semua</button>
+      <button class="btn line" id="btnReset">⟲ Reset Tampilan</button>
+      <button class="btn blue" id="btnFull">⛶ Layar Penuh</button>
+      <a class="btn line" href="peta/index.html" target="_blank">↗ Tab Baru</a>
+    </div>
+
+    <div class="mapbox" id="mapbox">
+      <iframe id="mapFrame" src="peta/index.html" title="Peta Transit Jakarta" loading="lazy"></iframe>
+      <div class="toast" id="toast"></div>
+    </div>
+    <p class="mapnote">Tip: tombol layer &amp; zoom bekerja saat website dibuka lewat GitHub Pages atau server lokal. Tekan <b>Esc</b> untuk keluar dari layar penuh.</p>
+  </div>
+</section>
+
+<section id="statistik">
+  <div class="wrap">
+    <span class="kicker">Statistik</span>
+    <h2 class="title">Persebaran Halte &amp; Stasiun</h2>
+    <div class="bar"></div>
+    <p class="sub">Dihitung dari jumlah titik halte/stasiun pada setiap batas kecamatan (analisis <i>count points in polygon</i> di QGIS).</p>
+
+    <div class="cards">
+      <div class="stat" style="--c:var(--slate-d)"><small>Total Titik</small><b id="sAll">0</b><span>seluruh moda</span></div>
+      <div class="stat" style="--c:var(--tj)"><small>Halte Transjakarta</small><b id="sTJ">0</b><span id="sTJp"></span></div>
+      <div class="stat" style="--c:var(--krl)"><small>Stasiun KRL</small><b id="sKRL">0</b><span id="sKRLp"></span></div>
+      <div class="stat" style="--c:var(--mrt)"><small>Stasiun MRT</small><b id="sMRT">0</b><span id="sMRTp"></span></div>
+      <div class="stat" style="--c:var(--lrt)"><small>Stasiun LRT</small><b id="sLRT">0</b><span id="sLRTp"></span></div>
+    </div>
+
+    <div class="charts">
+      <div class="card"><h4>10 Kecamatan dengan Titik Terbanyak</h4><canvas id="cTop"></canvas></div>
+      <div class="card"><h4>Komposisi Moda</h4><canvas id="cDonut"></canvas></div>
+      <div class="card full"><h4>Total Titik per Wilayah Kota/Kabupaten</h4><canvas id="cWil"></canvas></div>
+    </div>
+
+    <div class="insights" id="insights"></div>
+  </div>
+</section>
+
+<section id="tabelSec">
+  <div class="wrap">
+    <span class="kicker">Tabel Data</span>
+    <h2 class="title">Tabel Persebaran per Kecamatan</h2>
+    <div class="bar"></div>
+    <div class="tbar">
+      <input type="search" id="q" placeholder="🔎 Cari kecamatan…">
+      <select id="fKab"><option value="">Semua Wilayah</option></select>
+      <select id="fModa">
+        <option value="">Semua Moda</option>
+        <option value="tj">Ada Transjakarta</option>
+        <option value="krl">Ada KRL</option>
+        <option value="mrt">Ada MRT</option>
+        <option value="lrt">Ada LRT</option>
+        <option value="none">Tanpa akses sama sekali</option>
+        <option value="multi">Multimoda (≥2 moda)</option>
+      </select>
+      <button class="btn line" id="btnCsv">⬇ Unduh CSV</button>
+      <span class="count" id="rowCount"></span>
+    </div>
+    <div class="tw">
+      <table id="tbl">
+        <thead><tr>
+          <th data-s="name">Kecamatan</th><th data-s="kab">Wilayah</th>
+          <th class="num" data-s="luas">Luas (ha)</th>
+          <th class="num" data-s="tj">Transjakarta</th><th class="num" data-s="krl">KRL</th>
+          <th class="num" data-s="mrt">MRT</th><th class="num" data-s="lrt">LRT</th>
+          <th class="num" data-s="total">Total</th><th class="num" data-s="dens">Titik/km²</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+        <tfoot><tr id="tfoot"></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="bandingkan">
+  <div class="wrap">
+    <span class="kicker">Bandingkan</span>
+    <h2 class="title">Bandingkan Dua Kecamatan</h2>
+    <div class="bar"></div>
+    <div class="cmp">
+      <div class="card">
+        <div class="sel"><select id="cA"></select><span class="vs">VS</span><select id="cB"></select></div>
+        <table class="cmptable" style="width:100%;border-collapse:collapse" id="cmpT"></table>
+      </div>
+      <div class="card"><canvas id="cCmp"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section id="sumber" style="background:#fff">
+  <div class="wrap">
+    <span class="kicker">Sumber &amp; Metode</span>
+    <h2 class="title">Data dan Metodologi</h2>
+    <div class="bar"></div>
+    <div class="src">
+      <div class="card"><h4>📚 Sumber Data</h4><ul><li>Jakarta Satu – <a href="https://jakartasatu.jakarta.go.id/server/rest/services" target="_blank" style="color:var(--blue);font-weight:600">jakartasatu.jakarta.go.id</a></li><li>Halte Transjakarta, stasiun MRT/LRT/KRL, jalur transportasi, batas kecamatan</li></ul></div>
+      <div class="card"><h4>⚙️ Metode</h4><ul><li>Pengolahan data spasial di QGIS</li><li><i>Count Points in Polygon</i> per kecamatan (CRS EPSG:32748)</li><li>Publikasi peta dengan qgis2web (OpenLayers)</li></ul></div>
+      <div class="card"><h4>ℹ️ Catatan</h4><ul><li>Luas wilayah memakai atribut LUASWH (hektare)</li><li>Titik/km² = jumlah titik ÷ luas (km²)</li><li>Hasil bersifat gambaran awal, bukan data operasional resmi</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>TRANSIT MAP JAKARTA</b> — WebGIS Transportasi Publik DKI Jakarta</p>
+    <p>Data: Jakarta Satu • Dibuat dengan QGIS, qgis2web &amp; OpenLayers • Tugas Akhir KIVD Semester 5</p>
+  </div>
+</footer>
+
 <script>
-    window.addEventListener('load', function () {
-        if (typeof map !== 'undefined' && map) {
-            var scaleControl = new ol.control.ScaleLine({
-                units: 'metric',
-                minWidth: 100
-            });
+/* ===== DATA: [OBJECTID, Kecamatan, KDKAB, LUASWH(ha), TJ, KRL, MRT, LRT] ===== */
+const RAW=[
+[1,'Johar Baru','31.71',236.76,1,0,0,0],[2,'Penjaringan','31.72',4052.47,5,0,0,0],[3,'Tanjung Priok','31.72',2250.97,10,1,0,0],
+[4,'Koja','31.72',1139.7,2,0,0,0],[5,'Cilincing','31.72',4379.8,0,0,0,0],[6,'Pademangan','31.72',1255.6,3,3,0,0],
+[7,'Kelapa Gading','31.72',1606.4,2,0,0,3],[8,'Cengkareng','31.73',2561.93,6,2,0,0],[9,'Grogol Petamburan','31.73',1082.76,9,2,0,0],
+[10,'Taman Sari','31.73',449.87,9,3,0,0],[11,'Tambora','31.73',541.5,5,2,0,0],[12,'Kebon Jeruk','31.73',1766.39,8,0,0,0],
+[13,'Kalideres','31.73',2903.89,2,1,0,0],[14,'Pal Merah','31.73',735.97,4,0,0,0],[15,'Kembangan','31.73',2491.25,0,1,0,0],
+[16,'Tebet','31.74',933.99,4,3,0,0],[17,'Setiabudi','31.74',891.48,15,0,1,4],[18,'Mampang Prapatan','31.74',793.97,6,0,0,0],
+[19,'Pasar Minggu','31.74',2161.04,6,2,0,0],[20,'Kebayoran Lama','31.74',1905.64,8,1,0,0],[21,'Cilandak','31.74',1775.05,1,0,4,0],
+[22,'Kebayoran Baru','31.74',1269.33,4,0,4,0],[23,'Pancoran','31.74',887.04,6,1,0,2],[24,'Jagakarsa','31.74',2505.92,0,3,0,0],
+[25,'Pesanggrahan','31.74',1349.53,0,0,0,0],[26,'Matraman','31.75',485.77,9,2,0,0],[27,'Pulogadung','31.75',1491.58,11,0,0,3],
+[28,'Jatinegara','31.75',1034.67,18,1,0,0],[29,'Kramatjati','31.75',1307.09,8,0,0,2],[30,'Pasar Rebo','31.75',1248.11,0,0,0,0],
+[31,'Cakung','31.75',4111.8,3,0,0,0],[32,'Duren Sawit','31.75',2202.61,6,3,0,0],[34,'Ciracas','31.75',1685.74,6,0,0,2],
+[35,'Cipayung','31.75',2772.84,0,0,0,0],[38,'Gambir','31.71',751.92,11,1,0,0],[39,'Sawah Besar','31.71',617.4,6,2,0,0],
+[40,'Kemayoran','31.71',717.3,3,1,0,0],[41,'Senen','31.71',434.97,10,3,0,0],[42,'Cempaka Putih','31.71',466.36,9,0,0,0],
+[43,'Menteng','31.71',647.09,2,3,1,0],[44,'Tanah Abang','31.71',1004.47,10,4,3,0],
+[321,'Kepulauan Seribu Selatan','31.01',407.11,0,0,0,0],[322,'Kepulauan Seribu Utara','31.01',688.03,0,0,0,0],
+[641,'Makasar','31.75',139.96,3,0,0,2]
+];
+const KAB={'31.71':'Jakarta Pusat','31.72':'Jakarta Utara','31.73':'Jakarta Barat','31.74':'Jakarta Selatan','31.75':'Jakarta Timur','31.01':'Kep. Seribu'};
+const D=RAW.map(r=>{const o={id:r[0],name:r[1],kab:KAB[r[2]],luas:r[3],tj:r[4],krl:r[5],mrt:r[6],lrt:r[7]};
+  o.total=o.tj+o.krl+o.mrt+o.lrt;o.dens=o.total/(o.luas/100);o.modes=[o.tj,o.krl,o.mrt,o.lrt].filter(x=>x>0).length;return o;});
+const COL={tj:'#1f6fd0',krl:'#d62839',mrt:'#516f7a',lrt:'#7ec8e3'};
+const NAMA={tj:'Transjakarta',krl:'KRL',mrt:'MRT',lrt:'LRT'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const sum=k=>D.reduce((a,b)=>a+b[k],0);
+const T={tj:sum('tj'),krl:sum('krl'),mrt:sum('mrt'),lrt:sum('lrt')};T.all=T.tj+T.krl+T.mrt+T.lrt;
+const fmt=n=>n.toLocaleString('id-ID');
 
-            map.addControl(scaleControl);
-        } else {
-            console.error('Variabel map tidak ditemukan.');
-        }
-    });
+/* counters */
+function count(el,to){let c=0;const st=Math.max(1,Math.ceil(to/50));const t=setInterval(()=>{c=Math.min(to,c+st);el.textContent=fmt(c);if(c>=to)clearInterval(t)},22)}
+[['hTJ',T.tj],['hKRL',T.krl],['hMRT',T.mrt],['hLRT',T.lrt],['sAll',T.all],['sTJ',T.tj],['sKRL',T.krl],['sMRT',T.mrt],['sLRT',T.lrt]].forEach(([i,v])=>count(document.getElementById(i),v));
+['TJ','KRL','MRT','LRT'].forEach(k=>$('#s'+k+'p').textContent=(T[k.toLowerCase()]/T.all*100).toFixed(1)+'% dari total');
+
+/* nav */
+$('#burger').onclick=()=>$('#menu').classList.toggle('open');
+$$('#menu a').forEach(a=>a.onclick=()=>$('#menu').classList.remove('open'));
+const secs=$$('section,header');
+addEventListener('scroll',()=>{let cur='beranda';secs.forEach(s=>{if(scrollY>=s.offsetTop-120)cur=s.id});$$('#menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))});
+
+/* ===== MAP CONTROL ===== */
+const LAY={tj:['JalurTransjakarta_2','HalteTransjakarta_6'],krl:['JalurKRL_3','Stasiun_KRL_7'],mrt:['JalurMRT_4','Stasiun_MRT_9'],lrt:['JalurLRT_5','Stasiun_LRT_8'],batas:['BatasAdministrasiKecamatan_10']};
+const frame=$('#mapFrame');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function W(){try{const w=frame.contentWindow;if(w&&w.map)return w}catch(e){}return null}
+function setLayer(k,on){const w=W();if(!w){toast('Kontrol layer aktif setelah peta termuat (gunakan GitHub Pages / server lokal).');return false}
+  LAY[k].forEach(n=>{const l=w['lyr_'+n];if(l)l.setVisible(on)});return true}
+$$('#layerChips .chip').forEach(c=>c.onclick=()=>{const on=c.classList.contains('off');if(setLayer(c.dataset.k,on))c.classList.toggle('off',!on)});
+$('#btnAll').onclick=()=>$$('#layerChips .chip').forEach(c=>{if(setLayer(c.dataset.k,true))c.classList.remove('off')});
+$('#btnNone').onclick=()=>$$('#layerChips .chip').forEach(c=>{if(setLayer(c.dataset.k,false))c.classList.add('off')});
+let home=null;
+frame.addEventListener('load',()=>{const w=W();if(w){try{home={c:w.map.getView().getCenter(),z:w.map.getView().getZoom()}}catch(e){}}});
+$('#btnReset').onclick=()=>{const w=W();if(!w||!home)return toast('Peta belum siap.');w.map.getView().animate({center:home.c,zoom:home.z,duration:600})};
+function zoomTo(name){
+  const w=W();if(!w)return toast('Zoom aktif saat dibuka lewat GitHub Pages / server lokal.');
+  const l=w.lyr_BatasAdministrasiKecamatan_10;if(!l)return toast('Layer batas kecamatan tidak ditemukan.');
+  const key=name.toLowerCase().replace(/[^a-z]/g,'');
+  const f=l.getSource().getFeatures().find(ft=>Object.values(ft.getProperties()).some(v=>typeof v==='string'&&v.toLowerCase().replace(/[^a-z]/g,'')===key));
+  if(!f)return toast('Kecamatan "'+name+'" tidak ditemukan di layer peta.');
+  w.map.getView().fit(f.getGeometry().getExtent(),{duration:700,padding:[60,60,60,60],maxZoom:16});
+  toast('📍 '+name);
+}
+D.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(d=>{const o=document.createElement('option');o.value=d.name;o.textContent=d.name+' — '+d.kab;$('#zoomSel').appendChild(o)});
+$('#zoomSel').onchange=e=>e.target.value&&zoomTo(e.target.value);
+$('#btnFull').onclick=()=>{const b=$('#mapbox');b.classList.toggle('full');$('#btnFull').textContent=b.classList.contains('full')?'✕ Keluar':'⛶ Layar Penuh'};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mapbox').classList.contains('full'))$('#btnFull').click()});
+
+/* ===== CHARTS ===== */
+Chart.defaults.font.family="'Segoe UI',system-ui,sans-serif";Chart.defaults.color='#40545b';
+const top10=D.slice().sort((a,b)=>b.total-a.total).slice(0,10);
+new Chart($('#cTop'),{type:'bar',data:{labels:top10.map(d=>d.name),datasets:['tj','krl','mrt','lrt'].map(k=>({label:NAMA[k],data:top10.map(d=>d[k]),backgroundColor:COL[k],borderRadius:4}))},
+  options:{indexAxis:'y',responsive:true,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{display:false}}},plugins:{legend:{position:'bottom'}}}});
+new Chart($('#cDonut'),{type:'doughnut',data:{labels:Object.values(NAMA),datasets:[{data:[T.tj,T.krl,T.mrt,T.lrt],backgroundColor:Object.values(COL),borderColor:'#fff',borderWidth:3}]},
+  options:{cutout:'62%',plugins:{legend:{position:'bottom'}}}});
+const wil=[...new Set(D.map(d=>d.kab))];
+new Chart($('#cWil'),{type:'bar',data:{labels:wil,datasets:['tj','krl','mrt','lrt'].map(k=>({label:NAMA[k],data:wil.map(w=>D.filter(d=>d.kab===w).reduce((a,b)=>a+b[k],0)),backgroundColor:COL[k],borderRadius:4}))},
+  options:{responsive:true,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true}},plugins:{legend:{position:'bottom'}}}});
+
+/* insights */
+const best=top10[0],dens=D.slice().sort((a,b)=>b.dens-a.dens)[0],none=D.filter(d=>d.total===0),multi=D.filter(d=>d.modes>=3);
+$('#insights').innerHTML=`
+ <div class="ins"><small>Titik Terbanyak</small><b>${best.name}</b><p>${best.total} titik halte/stasiun (${best.kab}).</p></div>
+ <div class="ins"><small>Kepadatan Tertinggi</small><b>${dens.name}</b><p>${dens.dens.toFixed(1)} titik per km².</p></div>
+ <div class="ins"><small>Tanpa Akses</small><b>${none.length} kecamatan</b><p>${none.map(d=>d.name).join(', ')}.</p></div>`;
+
+/* ===== TABLE ===== */
+[...wil].forEach(w=>{const o=document.createElement('option');o.value=w;o.textContent=w;$('#fKab').appendChild(o)});
+let sk='total',sd=-1;
+const pill=(v,c)=>`<span class="pill ${v?c:'p0'}">${v}</span>`;
+function rows(){
+  const q=$('#q').value.trim().toLowerCase(),fk=$('#fKab').value,fm=$('#fModa').value;
+  let r=D.filter(d=>(!q||d.name.toLowerCase().includes(q))&&(!fk||d.kab===fk)&&(!fm||(fm==='none'?d.total===0:fm==='multi'?d.modes>=2:d[fm]>0)));
+  r.sort((a,b)=>{const x=a[sk],y=b[sk];return (typeof x==='string'?x.localeCompare(y):x-y)*sd});
+  return r}
+function renderT(){
+  const r=rows(),mx=Math.max(...D.map(d=>d.total),1);
+  $('#tbl tbody').innerHTML=r.map(d=>`<tr><td><b>${d.name}</b></td><td>${d.kab}</td><td class="num">${d.luas.toLocaleString('id-ID')}</td>
+   <td class="num">${pill(d.tj,'ptj')}</td><td class="num">${pill(d.krl,'pkrl')}</td><td class="num">${pill(d.mrt,'pmrt')}</td><td class="num">${pill(d.lrt,'plrt')}</td>
+   <td class="num tot"><span class="heat" style="width:${d.total/mx*60}px"></span> ${d.total}</td><td class="num">${d.dens.toFixed(1)}</td>
+   <td><button class="go" onclick="goMap('${d.name.replace(/'/g,"\\'")}')">Peta</button></td></tr>`).join('');
+  const s=k=>r.reduce((a,b)=>a+b[k],0);
+  $('#tfoot').innerHTML=`<td colspan="2">TOTAL (${r.length} kecamatan)</td><td class="num">${fmt(Math.round(s('luas')))}</td><td class="num">${s('tj')}</td><td class="num">${s('krl')}</td><td class="num">${s('mrt')}</td><td class="num">${s('lrt')}</td><td class="num">${s('total')}</td><td colspan="2"></td>`;
+  $('#rowCount').textContent=r.length+' dari '+D.length+' kecamatan';
+}
+window.goMap=n=>{document.getElementById('petaSec').scrollIntoView();setTimeout(()=>{$('#zoomSel').value=n;zoomTo(n)},700)};
+$$('#tbl thead th[data-s]').forEach(th=>th.onclick=()=>{const k=th.dataset.s;sd=(sk===k)?-sd:(k==='name'||k==='kab'?1:-1);sk=k;renderT()});
+['#q','#fKab','#fModa'].forEach(s=>$(s).addEventListener('input',renderT));
+$('#btnCsv').onclick=()=>{const r=rows();const csv=['Kecamatan,Wilayah,Luas_ha,Transjakarta,KRL,MRT,LRT,Total,Titik_per_km2'].concat(r.map(d=>[d.name,d.kab,d.luas,d.tj,d.krl,d.mrt,d.lrt,d.total,d.dens.toFixed(2)].join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='persebaran_transit_jakarta.csv';a.click()};
+renderT();
+
+/* ===== COMPARE ===== */
+const opts=D.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(d=>`<option>${d.name}</option>`).join('');
+$('#cA').innerHTML=opts;$('#cB').innerHTML=opts;$('#cA').value='Setiabudi';$('#cB').value='Tanah Abang';
+let cc;
+function cmp(){
+  const a=D.find(d=>d.name===$('#cA').value),b=D.find(d=>d.name===$('#cB').value);
+  const L=[['Wilayah','kab'],['Luas (ha)','luas'],['Transjakarta','tj'],['KRL','krl'],['MRT','mrt'],['LRT','lrt'],['Total titik','total'],['Titik / km²','dens']];
+  $('#cmpT').innerHTML='<tr><td></td><td><b>'+a.name+'</b></td><td><b>'+b.name+'</b></td></tr>'+L.map(([n,k])=>{
+    const x=a[k],y=b[k],num=typeof x==='number',f=v=>num?(k==='dens'?v.toFixed(1):v.toLocaleString('id-ID')):v;
+    return `<tr><td>${n}</td><td class="${num&&x>y&&k!=='luas'?'win':''}">${f(x)}</td><td class="${num&&y>x&&k!=='luas'?'win':''}">${f(y)}</td></tr>`}).join('');
+  if(cc)cc.destroy();
+  cc=new Chart($('#cCmp'),{type:'bar',data:{labels:['Transjakarta','KRL','MRT','LRT'],datasets:[{label:a.name,data:[a.tj,a.krl,a.mrt,a.lrt],backgroundColor:'#d62839',borderRadius:6},{label:b.name,data:[b.tj,b.krl,b.mrt,b.lrt],backgroundColor:'#1f6fd0',borderRadius:6}]},
+    options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false}}}}});
+}
+$('#cA').onchange=$('#cB').onchange=cmp;cmp();
 </script>
-
-        <script src="./resources/functions.js"></script>
-        <script src="./resources/ol.js"></script>
-        <script src="./resources/ol-layerswitcher.js"></script>
-        <script src="resources/photon-geocoder-autocomplete.min.js"></script>
-        <script src="resources/olms.js"></script>
-        <script src="layers/JalurTransjakarta_2.js"></script><script src="layers/JalurKRL_3.js"></script><script src="layers/JalurMRT_4.js"></script><script src="layers/JalurLRT_5.js"></script><script src="layers/HalteTransjakarta_6.js"></script><script src="layers/Stasiun_KRL_7.js"></script><script src="layers/Stasiun_LRT_8.js"></script><script src="layers/Stasiun_MRT_9.js"></script><script src="layers/BatasAdministrasiKecamatan_10.js"></script>
-        <script src="styles/JalurTransjakarta_2_style.js"></script><script src="styles/JalurKRL_3_style.js"></script><script src="styles/JalurMRT_4_style.js"></script><script src="styles/JalurLRT_5_style.js"></script><script src="styles/HalteTransjakarta_6_style.js"></script><script src="styles/Stasiun_KRL_7_style.js"></script><script src="styles/Stasiun_LRT_8_style.js"></script><script src="styles/Stasiun_MRT_9_style.js"></script><script src="styles/BatasAdministrasiKecamatan_10_style.js"></script>
-        <script src="./layers/layers.js" type="text/javascript"></script> 
-        <script src="./resources/Autolinker.min.js"></script>
-        <script src="./resources/qgis2web.js"></script>        
-    </body>
+</body>
 </html>
